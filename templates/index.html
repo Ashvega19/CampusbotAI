@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CampusBot - AI College Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="chat-container">
+        <h1>🎓 CampusBot</h1>
+        <p class="subtitle">Ask me anything about admissions, fees, or campus life</p>
+
+        <div id="chat-box"></div>
+
+        <div class="input-row">
+            <input type="text" id="msg" placeholder="Type your question here...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            let input = document.getElementById("msg");
+            let msg = input.value;
+            if (!msg.trim()) return;
+
+            let chatBox = document.getElementById("chat-box");
+
+            // Show user's message
+            chatBox.innerHTML += `<div class="user-msg">${msg}</div>`;
+            input.value = "";
+
+            // Show a temporary "typing" message
+            chatBox.innerHTML += `<div class="bot-msg" id="typing">CampusBot is typing...</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            let response = await fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: msg })
+            });
+
+            let data = await response.json();
+
+            document.getElementById("typing").remove();
+            chatBox.innerHTML += `<div class="bot-msg">${data.reply}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Allow pressing Enter to send
+        document.getElementById("msg").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+
+</body>
+</html>
